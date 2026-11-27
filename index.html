@@ -238,6 +238,7 @@
 
           // Start lytning efter live-data (Notify)
           await txCharacteristic.startNotifications();
+          bleDevice.removeEventListener('gattserverdisconnected', onBleDisconnected);
           txCharacteristic.addEventListener('characteristicvaluechanged', haandterBleData);
 
           document.getElementById('statusText').innerText = "Forbundet! Henter data...";
@@ -266,7 +267,7 @@
       function haandterBleData(event) {
         try {
           const decoder = new TextDecoder('utf-8');
-          const rawString = decoder.decode(event.target.value);
+          const rawString = decoder.decode(event.target.value).trim();
           console.log("Rådata:", rawString);
 
           const felter = rawString.split(';');
@@ -424,10 +425,16 @@
 
         const userAgent = navigator.userAgent || '';
         const isIOS = /iPad|iPhone|iPod/.test(userAgent) && !window.MSStream;
+        const hasBluetooth = 'bluetooth' in navigator; // Tjekker om browseren reelt understøtter BLE
         const isSamsung = /SamsungBrowser/.test(userAgent);
 
-        if (isIOS) {
-          warningText.innerHTML = "Apple tillader ikke Bluetooth i standard-browsere (Chrome/Safari). For at bruge denne app på din iPhone/iPad, skal du hente den gratis app <strong>'Bluefy'</strong> i App Store og åbne dette link derinde.";
+        if (!hasBluetooth) {
+          if (isIOS) {
+            warningText.innerHTML = "Apple tillader ikke Bluetooth i standard-browsere (Chrome/Safari). For at bruge denne app på din iPhone/iPad, skal du hente den gratis app <strong>'Bluefy'</strong> i App Store og åbne dette link derinde.";
+          } else {
+            warningText.innerHTML = "Din nuværende browser understøtter desværre ikke Web Bluetooth. Prøv venligst at åbne siden i Google Chrome eller Microsoft Edge.";
+          }
+          
           warningBox.style.display = "block";
           if (relayBlock) relayBlock.style.display = "none";
           if (connectBtn) connectBtn.disabled = true;
@@ -436,7 +443,7 @@
             bs.classList = 'BleInfo';
             harBleFejl = true; // <--- HUSK FEJLEN
           }
-        } 
+        }
         else if (isSamsung) {
           warningText.innerHTML = "Du bruger Samsung Internet, som ofte blokerer for Bluetooth-forbindelsen. Vi anbefaler kraftigt, at du åbner dette link i <strong>Google Chrome</strong> eller <strong>Microsoft Edge</strong> i stedet for at undgå fejl.";
           warningBox.style.display = "block";
