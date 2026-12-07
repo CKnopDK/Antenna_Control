@@ -504,7 +504,7 @@
         <div class="stat-row"><span>Uptime:</span><strong id="st-uptime">-</strong></div>
         <div class="stat-row"><span>Ledig RAM (Heap):</span><strong id="st-heap">-</strong></div>
         <div class="stat-row"><span>ESP32-S3 Chip Temp:</span><strong id="st-temp">-</strong></div>
-        <button class="btn" style="margin-top: 15px;" onclick="sendJson({ cmd: 'get_status' })">Opdater Status</button>
+        <button class="sav-btn active" style="margin-top: 15px;" onclick="sendBleKommando('GET_STATUS')">Opdater Status</button>
       </div>
     </div>
 
@@ -889,9 +889,9 @@
           // NY: Live systemstatus til Status-siden
           if (datatype === "SYST") {
             const sek = parseInt(felter[1]) || 0;
-            const timer = Math.floor(sek / 3600);
-            const min = Math.floor((sek % 3600) / 60);
-            const restSek = sek % 60;
+            const timer = String(Math.floor(sek / 3600)); //.padStart(2, '0');
+            const min = String(Math.floor((sek % 3600) / 60)).padStart(2, '0');
+            const restSek = String(sek % 60).padStart(2, '0');
 
             if (document.getElementById('st-uptime')) {
               document.getElementById('st-uptime').innerText = `${timer}t ${min}m ${restSek}s`;
@@ -1194,7 +1194,7 @@
           .then(() => console.log('Service Worker Registreret!'));
       }
 */
-  //Service worker v2
+/*  Service worker v2 */
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').then((reg) => {
           reg.addEventListener('updatefound', () => {
@@ -1208,7 +1208,6 @@
           });
         });
       }
-
     </script>
   </body>
 </html>
