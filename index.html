@@ -1,29 +1,106 @@
 <!DOCTYPE html>
-<html>
-  <html lang='da'>
+<html lang="da">
   <head>
-    <meta charset='UTF-8'>
-    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
-    <title>Antenne Kontrol BLE</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antenne Kontroller BLE 5.0</title>
     <style>
+      /* =============================================================
+       *
+       *  Styles for Header
+       *
+       * ========================================================== */
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 10px;
+        padding-bottom: 10px;
+        padding-left: 0px;
+        padding-right: 0px;
+
+        width: 100%;
+        max-width: 395px;
+        margin: 10px auto;
+        /* margin-bottom: 16px; */
+        /* border-bottom: 1px solid #333; */
+      }
+
+      /* --- Mode-indikator (Viser BLE/WiFi tilstand efter F5/reconnect) --- */
+      .mode-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 0.95rem;
+        font-weight: bold;
+        margin-bottom: 0px;
+        background-color: #1e3a5f;
+        color: #7cc4fa;
+        border: 1px solid #2b548a;
+      }
+      /* =============================================================
+       *
+       *  Styles for navigation bar
+       *
+       * ========================================================== */
+      :root{
+       --accent: #007bff;
+       --card: #1e1e1e;
+       --text: #f0f0f0;
+       --muted: #888888;
+      }
+      .nav-bar{
+        display: none;
+      }
+      .nav-bar.supported {
+        display: flex;
+        gap: 8px;
+        /* background: white; */
+        padding-top: 10px;
+        padding-bottom: 10px;
+        padding-left: 10px;
+        padding-right: 10px;
+        border-radius: 10px;
+        /* box-shadow: 0 4px 8px rgba(0,0,0,0.1); */
+        width: 100%;
+        max-width: 395px;
+        margin: 10px auto;
+      }
+      .nav-btn {
+        flex: 1;
+        padding: 10px;
+        background: var(--card);
+        color: var(--text);
+        border: 1px solid #333;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .nav-btn.active {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      /* =============================================================
+       *
+       *  Styles for root page
+       *
+       * ========================================================== */
+       
       /* Sørger for at padding og border ikke lægges oveni bredden */
       *, *::before, *::after {
         box-sizing: border-box;
       }
       div { horizontal-align: left; }
       body{ 
-        font-family: Arial, Helvetica, sans-serif;
+        font-family: system-ui, -apple-system, sans-serif;
+        /* font-family: Arial, Helvetica, sans-serif; */
         margin: 0;
         background: #f0b090; 
         text-align:center; 
         padding: 20px;
       }
       /*
-       table, th, td { 
-        border: 2px solid black;
-        table-layout: fixed;
-        white-space: normal;
-      }
+      table, th, td { border: 2px solid black; table-layout: fixed; white-space: normal;}
       */
       .tb1{
         width: 100%; max-width: 395px;
@@ -56,12 +133,40 @@
         font-weight: bold;
         line-height: 1.2; /* Sikrer at teksten ikke hopper */
       }
+      .table-gear {
+        display: inline-block;
+        /* background-color: #4CAF50 !important; */ /* #4CAF50 Grøn */
+        color: white; /* white; */
+        width: 44px;
+        max-width: 44px;
+        height: 34px;
+        padding: 0;
+        margin: 0;
+        border: none;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 26px;
+        font-weight: bold;
+        line-height: 1.2; /* Sikrer at teksten ikke hopper */
+      }
+      .table-green {
+        display: inline-block;
+        background-color: #4CAF50 !important; /* #4CAF50 Grøn */
+        color: white; /* white; */
+        cursor: pointer;
+      }
+      .table-red {
+        display: inline-block;
+        background-color: red !important; /* Rød */
+        color: white; /* white; */
+        pointer-events: none;
+        cursor: default;
+      }
       .td1{
         width: 44px;
         max-width: 44px;
         height: 34px;
         padding: 0px;
-        margin: 0;
         text-align: center;
         /* border-style: solid; */
       }
@@ -70,20 +175,26 @@
         max-width: 315px;
         text-align: center;
         border-style: solid;
+        white-space: normal;
       }
       .tdleft{
-        width: 44px;
+        width:44px;
         max-width: 44px;
         height:20px;
       }
       .tdright{
-        width: 44px;
+        width:44px;
         max-width: 44px;
         height:20px;
       }
       .tdborder{
         border-style: none;
       }
+      /* Styling for 2 cifre (ca. 4ch bredde pga. pile)  for input type number*/
+      .w-2 { width: 40px; text-align: center; }
+      .w-5 { width: 60px; text-align: center; }
+      /* Styling for 5 cifre (ca. 7ch bredde pga. pile)  for input type number*/
+      .container{ max-width:520px; margin:0 auto; padding:0px; }
       .card{
         background: white;
         padding-top: 10px;
@@ -95,6 +206,23 @@
         width: 100%;
         max-width: 395px;
         margin: 10px auto;
+      }
+      .card2{
+        background: white;
+        padding-top: 10px;
+        padding-bottom: 10px;
+        padding-left: 0px;
+        padding-right: 0px;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        width: 100%;
+        max-width: 395px;
+        margin: 10px auto;
+      }
+      .card2 h2 {
+        margin-top: 0;
+        padding-bottom: 8px;
+        font-size: 1.5rem;
       }
       div.b {
         background: #f0b090;
@@ -113,20 +241,22 @@
       }
       .btn-on{ background:#2ecc71; }
       .btn-off{ background:#e74c3c; }
-      .btn-all{ background:#3498db; }
-      .gear{
-        font-size: 18px; /* 24px; */
-        color:#000;
+      .btn-all{ background:#3498db; } /* #34495e; } */
+      .btn-cfg{ background:#3498db; }
+      .btn-nvs{ background:#3400db; }
+      .locked{ opacity:0.45; cursor:not-allowed; }
+      .skjult {
+        display: none;
+      }
+      .synlig {
+        display: table-cell;
+        vertical-align: middle; /* Centrerer teksten lodret */
+        text-align: center;     /* Centrerer teksten vandret (hvis relevant) */
       }
       .small{
         color:#888;
         font-size:15px;
         margin-top:5px;
-      }
-      .BleInfo{
-        color:#ff0000;
-        font-size:16px;
-        margin-top:15px;
       }
       .warning{
         /* color:#ff9999; */
@@ -135,6 +265,44 @@
         margin-top:15px;
         display:none;
       }
+      label{
+        display:block;
+        text-align:left;
+        color:#000; /* #bbb; */
+        margin-top:8px;
+      }
+      .checkboxline{
+        display:flex;
+        align-items:center;
+        gap:12px;
+        margin:5px 0 5px 0;
+        color:#000; /* #bbb; */
+      }
+      .checkboxline input{
+        width:auto;
+        margin:0;
+      }
+      .statusbox{
+        background:#ffffff; /* #1a1a1a; */
+        border:1px solid #444;
+        border-radius:8px;
+        padding:10px;
+        margin:14px 0 24px 0;
+        text-align:left;
+      }
+      .statusrow{
+        display:flex;
+        justify-content:space-between;
+        // gap:12px;
+        border-bottom:1px solid #333;
+        padding:10px 0;
+        font-size:15px;
+      }
+      .statusrow:last-child{ border-bottom:none; }
+      .statuslabel{ color:#000; //#aaa; }
+      .statusvalue{ color:#3498db; text-align:right; font-weight: bold; word-break:break-word; }
+      .statusvalue1{ color:#3498db; font-weight: bold; word-break:break-word; }
+      .statusvalue2{ color:#3498db; padding-right: 10px; font-weight: bold; word-break:break-word; }
       .status{
         font-weight: bold;
         padding: 0;
@@ -147,55 +315,354 @@
         margin: 4px 0;
         line-height: 1.2;    /* 1.2 Mindre linjeafstand inden i afsnit */
       }
+      .view-section {
+        display: none;
+      }
+      .view-section.active {
+        display: block;
+      }
+      .view-section.active-view {
+        display: block;
+      }
+
+      /* =============================================================
+       *
+       *  Styles for Status Page
+       *
+       * ========================================================== */
+      .card-stat {
+        background: white;
+        padding-top: 10px;
+        padding-bottom: 10px;
+        padding-left: 0px;
+        padding-right: 0px;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        width: 100%;
+        max-width: 395px;
+        margin: 10px auto;
+      }
+      .card-stat h2 {
+        margin-top: 0;
+        border-bottom: 1px solid #333;
+        padding-bottom: 8px;
+        /* font-size: 1.1rem; */
+      }
+      .stat-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 6px 0;
+        border-bottom: 1px dashed #2c2c2e;
+      }
+      /* =============================================================
+       *
+       *  Styles for Config Page
+       *
+       * ========================================================== */
+      .tb { width: 388px; max-width: 388px; boarder-collapse: collapse;
+        margin: 0 auto; display: block; overflow-x: auto;
+      }
+      /*.tb1 { border-collapse: collapse; }*/
+      .tb2 { border-collapse: collapse; } //border: 1px solid black; }
+      .tbmain{ 
+        //border: 2px solid black; 
+        //width: 395px; max-width: 395px;
+        border-collapse: collapse; /* Prevent double borders */
+        border-style: none;
+      }
+      th input, td input {
+        width: 100%;
+        max-width: 100%;
+        padding 8px;
+        font-size: 16px; /* Forhindrer iOS/Android i at zoome ind ved klik */
+        border: 1px solid #ccc;
+        border-radius: 4px;
+      }
+      th, td {
+        text-align: left;
+        padding: 6px;
+        vertical-align: middle;
+        border: 1px solid #ccc;
+      }
+
+      /* Laver et usynligt mellemrum før alle tbody-afsnit (undtagen det første) */
+      tbody + tbody::before {
+        content: "";
+        display: block;
+        height: 10px; /* Juster højden på dit mellemrum her */
+      }
+      .skiller {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        max-width: 395px;
+        margin: 10px auto;
+        border-bottom: 1px solid #333;
+      }
+      .sav-btn {
+        flex: 1;
+        padding: 10px;
+        background: var(--card);
+        color: var(--text);
+        border: 1px solid #333;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .sav-btn.active {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
     </style>
   </head>
-
-
   <body>
-    <div class="card">
-      <div class="div.b">
-        <table class='tb1'>
-          <tr>
-            <td class='tdleft tdborder'></td>
-            <td class='td2 tdborder' rowspan='3'><h2 id="main-title"> Antenne Kontrol </h2></td>
-            <td class='tdleft tdborder'></td>
-          </tr>
-          <tr>
-            <td class='td1'><button id='WifiBtn' class='table-btn' onclick='gotowifi()'>WiFi</button></td>
-            <td class='td1'><button id='BlePair' class='table-btn' onclick='initBluetooth()'>Pair</button></td>
-          </tr>
-          <tr>
-            <td class='tdright tdborder'></td>
-            <td class='tdright tdborder'></td>
-          </tr>
-        </table>
-      </div>
-
-      <!-- Advarselsboks - skjult som standard via display:none -->
-      <div id="browser-warning" style="display: none; background-color: #ffe6e6; color: #b30000; border: 1px solid #ffb3b3; padding: 15px; margin: 15px 0; border-radius: 5px; font-family: sans-serif;">
-        <strong style="font-size: 16px;">⚠️ Bemærk venligst:</strong>
-        <p id="warning-text" style="margin: 8px 0 0 0; line-height: 1.4;"></p>
-      </div>
-
-      <div id="relaysContainer">
-        <button id='antBtn1' class='btn btn-off' onclick='selectAnt(1)'>Antenne 1</button>
-        <button id='antBtn2' class='btn btn-off' onclick='selectAnt(2)'>Antenne 2</button> 
-        <button id='antBtn3' class='btn btn-off' onclick='selectAnt(3)'>Antenne 3</button> 
-        <button id='antBtn4' class='btn btn-off' onclick='selectAnt(4)'>Antenne 4</button>
-        <button id='offBtn' class='btn btn-all' onclick='allOff()'>SLUK ALLE</button>
+<!--
+    <div id="view-header" class="view-section active">
+      <div class="header">
+        <div>
+          <div style="font-size: 12px; color: var(--muted);" id="fw-info">Legacy / Standard mode</div>
+        </div>
+        <span id="ble-badge" class="badge">Afbrudt</span>
       </div>
     </div>
-    <div class="card">
-      <h2>Status (SYSTEM)</h2>
-      <div id='txWarning' class='warning'>TX/PTT aktiv - antenneskift er låst</div>
-      <div id='statusText' class='small'>Aktiv antenne: </div>
-      <div id='wifiText' class='small'>Adresse: http://antctrl.local</div>
+-->
+    <!-- Mode-indikator (Opdateres automatisk ved forbindelse / F5 reconnect) -->
+<!--
+    <div id="view-header" class="header">
+      <div style="text-align: center;">
+        <span id="espModeBadge" class="mode-badge" style="display: none;">
+          ESP32 Mode: Ukendt
+        </span>
+      </div>
     </div>
-    <div class="card">
-      <h2>Sensor Status (ADC)</h2>
-      <p class="p1">Antenne Trace: <span id="adc0" class="status">0</span></p>
-      <p class="p1">Batteri spænding: <span id="battery" class="status">0</span></p>
-      <p class="p1">Batteri Status: <span id="batTxt" class="status"></span></p>
+-->
+
+    <div id="view-main" class="view-section active-view">
+      <div class="card">
+        <div class="div.b">
+          <table class='tb1'>
+            <tr>
+              <td class='tdleft tdborder'></td>
+              <td class='td2 tdborder' rowspan='3'><h2 id="main-title"> Antenne Kontrol </h2></td>
+              <td class='tdleft tdborder'></td>
+            </tr>
+            <tr>
+              <td class='td1'><button id='WifiBtn' class='table-btn' onclick='gotowifi()'>WiFi</button></td>
+              <td class='td1'><button id='BlePair' class='table-btn' onclick='initBluetooth()'>Pair</button></td>
+            </tr>
+            <tr>
+              <td class='tdright tdborder'></td>
+              <td class='tdright tdborder'></td>
+            </tr>
+          </table>
+        </div>
+
+        <!-- Advarselsboks - skjult som standard via display:none -->
+        <div id="browser-warning" style="display: none; background-color: #ffe6e6; color: #b30000; border: 1px solid #ffb3b3; padding: 15px; margin: 15px 0; border-radius: 5px; font-family: sans-serif;">
+          <strong style="font-size: 16px;">⚠️ Bemærk venligst:</strong>
+          <p id="warning-text" style="margin: 8px 0 0 0; line-height: 1.4;"></p>
+        </div>
+
+        <div id="relaysContainer">
+          <button id='antBtn1' class='btn btn-off' onclick='selectAnt(1)'>Antenne 1</button>
+          <button id='antBtn2' class='btn btn-off' onclick='selectAnt(2)'>Antenne 2</button> 
+          <button id='antBtn3' class='btn btn-off' onclick='selectAnt(3)'>Antenne 3</button> 
+          <button id='antBtn4' class='btn btn-off' onclick='selectAnt(4)'>Antenne 4</button>
+          <button id='offBtn' class='btn btn-all' onclick='allOff()'>SLUK ALLE</button>
+        </div>
+      </div>
+
+      <div class="skiller"> </div>
+
+      <div class="card2">
+        <h2>Status (SYSTEM)</h2>
+        <div id='txWarning' class='warning'>TX/PTT aktiv - antenneskift er låst</div>
+        <div id='statusText' class='small'>Aktiv antenne: </div>
+        <div id='wifiText' class='small'>Adresse: http://antctrl.local</div>
+      </div>
+
+      <div class="skiller"> </div>
+
+      <div class="card2">
+        <h2>Sensor Status (ADC)</h2>
+        <p class="p1">Antenne Trace: <span id="adc0" class="status">0</span></p>
+        <p class="p1">Batteri spænding: <span id="battery" class="status">0</span></p>
+        <p class="p1">Batteri Status: <span id="batTxt" class="status"></span></p>
+      </div>
+    </div>
+
+    <div id="view-status" class="view-section ">
+      <div class="card-stat">
+        <h2>Hardware Status</h2>
+        <div class="stat-row"><span>Aktivt Driftstilstand:</span><strong id="st-mode">-</strong></div>
+        <!--
+        <div class="stat-row"><span>Valgt Antenne:</span><strong id="st-ant">-</strong></div>
+        -->
+        <div class="stat-row"><span>BLE API Version:</span><strong id="st-apiver">-</strong></div>
+        <div class="stat-row"><span>Bluetooth Standard:</span><strong id="st-blever">BLE 5.0+</strong></div>
+        <div class="stat-row"><span>Uptime:</span><strong id="st-uptime">-</strong></div>
+        <div class="stat-row"><span>Ledig RAM (Heap):</span><strong id="st-heap">-</strong></div>
+        <div class="stat-row"><span>ESP32-S3 Chip Temp:</span><strong id="st-temp">-</strong></div>
+        <button class="btn" style="margin-top: 15px;" onclick="sendJson({ cmd: 'get_status' })">Opdater Status</button>
+      </div>
+    </div>
+
+    <div id="view-config" class="view-section ">
+      <div class="container">
+        <div class="card2">
+          <h2>System Konfiguration</h2>
+          <table id="table1" class="tb tb2"> <!-- Overskrift og Web Overskrift samt mDNS Name -->
+            <tr>
+              <th width="194px" align="left"><label>Web Overskrift:</label></th>
+              <th width="194px" align="left"><label>mDNS Name:</label></th>
+            </tr>
+            <tr>
+              <td width="194px" ><input id="cfg-title" width="50%" maxlength="70" size="18" type='text' name='title' value='Antenne Kontrol v1'></td>
+              <td width="194px" ><input id="cfg-mdns" width="50%" maxlength="20" size="18" type='text' name='mdns' value='antctrl'></td>
+            </tr>
+          </table>
+          <br>
+          <table id="table2" class="tb tb2"> <!-- Antenne relæ definitioner -->
+            <!-- Afsnit 1 -->
+            <tbody>
+              <tr>
+                <th width="390px" align="left" colspan="2"><label>Antenne 1 navn:</label></th>
+              </tr>
+              <tr>
+                <td class="tb2" colspan="2"><input id="cfg-ant1" maxlength="70" size="18" name='ant1' value='Antenne 1'></td>
+              </tr>
+              <tr>
+                <th class="tb2" width="50%" style="text-align: left;">StartTilstand</th>
+                <td class="tb2" width="50%" style="text-align: center">
+                  <select id='rStart1' name='rStart1' class="styring" onchange="nulstilAndre(this)">
+                    <option value='0' style="background-color: #ffcccc;">SLUKKET</option>
+                    <option value='1' style="background-color: #d4edda;">TÆNDT</option>
+                  </select>
+                </td>
+              </tr>
+            </tbody>
+            <!-- Afsnit 2 -->
+            <tbody>
+              <tr>
+                <th class="tb2" width="100%" colspan="2" align="left">Antenne 2 navn</th>
+              </tr>
+              <tr>
+                <td class="tb2" colspan="2"><input id="cfg-ant2" maxlength="70" size="18" name='ant2' value='Antenne 2'></td>
+              </tr>
+              <tr>
+                <th class="tb2" style="text-align: left;">StartTilstand</th>
+                <td class="tb2" style="text-align: center">
+                  <select id='rStart2' name='rStart2' class="styring" onchange="nulstilAndre(this)">
+                    <option value='0' style="background-color: #ffcccc;">SLUKKET</option>
+                    <option value='1' style="background-color: #d4edda;">TÆNDT</option>
+                  </select>
+                </td>
+              </tr>
+            </tbody>
+            <!-- Afsnit 3 -->
+            <tbody>
+              <tr>
+                <th class="tb2" width="100%" colspan="2" align="left">Antenne 3 navn</th>
+              </tr>
+              <tr>
+                <td class="tb2" colspan="2"><input id="cfg-ant3" maxlength="70" size="18" name='ant3' value='Antenne 3'></td>
+              </tr>
+              <tr>
+                <th class="tb2" style="text-align: left;">StartTilstand</th>
+                <td class="tb2" style="text-align: center">
+                  <select id='rStart3' name='rStart3' class="styring" onchange="nulstilAndre(this)">
+                    <option value='0' style="background-color: #ffcccc;">SLUKKET</option>
+                    <option value='1' style="background-color: #d4edda;">TÆNDT</option>
+                  </select>
+                </td>
+              </tr>
+            </tbody>
+            <!-- Afsnit 4 -->
+            <tbody>
+              <tr>
+                <th class="tb2" width="100%" colspan="2" align="left">Antenne 4 navn</th>
+              </tr>
+              <tr>
+                <td class="tb2" colspan="2"><input id="cfg-ant4" maxlength="70" size="18" name='ant4' value='Antenne 4'></td>
+              </tr>
+              <tr>
+                <th class="tb2" style="text-align: left;">StartTilstand</th>
+                <td class="tb2" style="text-align: center">
+                  <select id='rStart4' name='rStart4' class="styring" onchange="nulstilAndre(this)">
+                    <option value='0' style="background-color: #ffcccc;">SLUKKET</option>
+                    <option value='1' style="background-color: #d4edda;">TÆNDT</option>
+                  </select>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <br>
+          <!-- ADC Afsnit -->
+          <table id="table3" class="tb tb2"> 
+            <tr>
+              <th width="390px" colspan="2" align="left"><label>ADC RF Trace</label></th>
+            </tr>
+            <tr>
+              <th class="tb2" width="188px"><label>ADC/RF Måle Interval</label></th>
+              <td class="tb2" width="188px" align="center">
+                <input class="w-5" id="adcInterval" name='adcInterval' maxlength="5" size="5" type='number' min="0" max="99999" placeholder="00000" value='2000'> ms
+              </td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="skiller"> </div>
+        
+        <div class="card"> <!-- Globale kontroller -->
+          <table class="tb tb2">
+            <tbody class="tb tb2">
+              <tr class="tb2">
+                <th class="tb2">Relæ Type</th>
+                <td class="tb2">
+                  <select id='relayType' name='relayType' style="margin:6px 6px;">
+                    <option value='0'>MONO_STABIL</option>
+                    <option value='1'>BI_STABIL</option>
+                  </select>
+                </td>
+                <th class="tb2">Puls tid ms</th>
+                <td class="tb2" width="60px">
+                  <input class="w-5" id="relayPulseMs" name='relayPulseMs' maxlength="2" size="2" type='number' min="0" max="50" placeholder="00" value='50' style="margin:6px 6px;">
+                </td>
+              </tr>
+              <tr>
+                <th class="tb2">Start Mode</th>
+                <td class="tb2">
+                  <select id='startMode' name='startMode' style="margin:6px 6px;">
+                    <option value='0'>Ingen Antenne</option>
+                    <option value='1'>Sidst valgte</option>
+                    <option value='2'>Fast valgt</option>
+                  </select>
+                </td>
+                <th class="tb2" colspan="2">
+                  <div class='checkboxline'> <input type='checkbox' id='useFixedStartState' name='useFixedStartState'><span>Fixed Start Mode</span> </div>
+                </th>
+              </tr>
+              <tr class="tb2">
+                <th class="tb2" colspan="4">
+                  <div class='checkboxline'> <input type='checkbox' id='pttEnable' name='pttEnable'><span>Aktiver TX/PTT interlock</span> </div>
+                </th>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="save-config" class="view-section ">
+      <button class="sav-btn active" onclick="gemBleConfig()">Gem Konfiguration</button>
+      <div class="skiller"> </div>
+    </div>
+
+    <div id="navbar" class="nav-bar ">
+      <button class="nav-btn active" id="tab-main" onclick="skiftView('main')">Antenner</button>
+      <button class="nav-btn" id="tab-status" onclick="skiftView('status')">Status</button>
+      <button class="nav-btn" id="tab-config" onclick="skiftView('config')">Konfiguration</button>
     </div>
 
     <script>
@@ -204,6 +671,10 @@
       let rxCharacteristic = null; // Send til ESP32
       let txCharacteristic = null; // Modtag fra ESP32
       let harBleFejl = false; // udgangspunkt ingen fejl omkring BLE
+      // Nye tilstandsvariable til SPA, Mode og bagudkompatibilitet
+      let harUdvidetBleSupport = false;
+      let espAktivMode = "UKENDT";
+      let aktivtView = "main";
 
       const warningBox = document.getElementById('browser-warning');
       const warningText = document.getElementById('warning-text');
@@ -218,11 +689,48 @@
       // Lokalt array til at holde på antennenavnene, når de lander fra ESP32'erens RAM
       let pagetitel = "Antenne Kontrol";
       let antenneNavne = ["Antenne 1", "Antenne 2", "Antenne 3", "Antenne 4"];
+
+      if (document.getElementById('rStart1')) document.getElementById('rStart1').value  = '1';
+      setColours();
+
+      if (document.getElementById('relayType')) document.getElementById('relayType').value  = '1';
+      if (document.getElementById('relayPulseMs')) document.getElementById('relayPulseMs').value  = '50';
+      if (document.getElementById('startMode')) document.getElementById('startMode').value  = '1';
+      if (document.getElementById('useFixedStartState')) document.getElementById('useFixedStartState').checked  = 'checked';
+      if (document.getElementById('pttEnable')) document.getElementById('pttEnable').checked = 'checked';
+
+      // Hjælpefunktion der gennemfører selve GATT-opsætningen (med 1 automatisk retry mod Windows 11 GATT-fejl)
+      async function opretGattForbindelse(forsoeg = 1) {
+        try {
+          const server = await bleDevice.gatt.connect();
+          await new Promise(r => setTimeout(r, 200)); // Giv Windows 11 / ESP32-S3 200ms til at stabilisere linket
+          const service = await server.getPrimaryService(SERVICE_UUID);
+
+          rxCharacteristic = await service.getCharacteristic(CHARACTERISTIC_UUID_RX);
+          txCharacteristic = await service.getCharacteristic(CHARACTERISTIC_UUID_TX);
+
+          await txCharacteristic.startNotifications();
+          bleDevice.removeEventListener('gattserverdisconnected', onBleDisconnected);
+          txCharacteristic.addEventListener('characteristicvaluechanged', haandterBleData);
+          bleDevice.addEventListener('gattserverdisconnected', onBleDisconnected);
+        } catch (err) {
+          if (forsoeg === 1 && err.name === 'NetworkError') {
+            console.log("GATT link ustabilt på 1. forsøg – prøver automatisk igen...");
+            await new Promise(r => setTimeout(r, 300));
+            return opretGattForbindelse(2);
+          }
+          throw err; // Kast videre hvis 2. forsøg også fejler
+        }
+      }
       
-      // 1. Opret forbindelse (Kaldes via en "Forbind" knap i dit HTML)
+      // 1. Opret forbindelse (Kaldes via "Forbind" / "Genoptag BLE" knappen)
       async function initBluetooth() {
         try {
-          document.getElementById('statusText').innerText = "Scanner efter enhed...";
+          const bs = document.getElementById('statusText');
+          if (bs) {
+            bs.innerText = "Scanner efter enhed...";
+            bs.style.color = "";
+          }
           
           bleDevice = await navigator.bluetooth.requestDevice({
             filters: [{ services: [SERVICE_UUID] }]
@@ -230,28 +738,19 @@
 
           if (!bleDevice) return;
           
-          const server = await bleDevice.gatt.connect();
-          const service = await server.getPrimaryService(SERVICE_UUID);
+          await opretGattForbindelse(1);
 
-          rxCharacteristic = await service.getCharacteristic(CHARACTERISTIC_UUID_RX);
-          txCharacteristic = await service.getCharacteristic(CHARACTERISTIC_UUID_TX);
+          // Husk sessionen hen over F5 / GitHub auto-update
+          sessionStorage.setItem('ble_was_connected', '1');
+          if (bleDevice.name) sessionStorage.setItem('ble_device_name', bleDevice.name);
 
-          // Start lytning efter live-data (Notify)
-          await txCharacteristic.startNotifications();
-          bleDevice.removeEventListener('gattserverdisconnected', onBleDisconnected);
-          txCharacteristic.addEventListener('characteristicvaluechanged', haandterBleData);
+          if (bs) bs.innerText = "Forbundet! Henter data...";
 
-          document.getElementById('statusText').innerText = "Forbundet! Henter data...";
-          bleDevice.addEventListener('gattserverdisconnected', onBleDisconnected);
-
-          // Anmod ESP32 om at sende alle de dynamiske navne og tilstande fra dens RAM
           setTimeout(() => {
             sendBleKommando("GET_INITIAL_DATA");
           }, 300);
 
           let wfbtn = document.getElementById('WifiBtn');
-          
-          // luk op for WiFi knappen
           if (wfbtn) wfbtn.disabled = false;
           if (relayBlock) relayBlock.style.display = "block";
           if (connectBtn) connectBtn.disabled = false;
@@ -259,7 +758,8 @@
           
         } catch (error) {
           console.error("Bluetooth fejl: ", error);
-          document.getElementById('statusText').innerText = "Forbindelse fejlede.";
+          const bs = document.getElementById('statusText');
+          if (bs) bs.innerText = "Forbindelse fejlede (prøv igen).";
         }
       }
 
@@ -268,7 +768,7 @@
         try {
           const decoder = new TextDecoder('utf-8');
           const rawString = decoder.decode(event.target.value).trim();
-          console.log("Rådata:", rawString);
+          // console.log("Rådata:", rawString);
 
           const felter = rawString.split(';');
           const datatype = felter[0];
@@ -349,6 +849,96 @@
             if(document.getElementById('batTxt'))  document.getElementById('batTxt').innerText = felter[2];
           }
 
+          // NY: System- og versionsinfo (Styrer om Status/Config åbnes)
+          if (datatype === "SYS") {
+            const apiVer = felter[1] || "2";
+            espAktivMode = felter[2] || "BLE";
+            harUdvidetBleSupport = (parseInt(felter[3]) === 1);
+
+            // Opdater Mode-badge øverst (Giver klar besked efter F5 / reconnect)
+/*
+            const badge = document.getElementById('espModeBadge');
+            if (badge) {
+              badge.innerText = "ESP32 Mode: " + espAktivMode + " (API v" + apiVer + ")";
+              badge.style.display = "inline-block";
+            }
+*/
+            // Opdater status-feltet for mode
+            const statMode = document.getElementById('st-mode');
+            const statApi = document.getElementById('st-apiver');
+            if (statMode) statMode.innerText = espAktivMode;
+            if (statApi) statApi.innerText = "v" + apiVer;
+
+            // Åbn eller skjul fanerne baseret på firmware-understøttelse
+            const navbar = document.getElementById('navbar');
+            if (navbar) {
+              if (harUdvidetBleSupport) {
+                navbar.classList.add('supported');
+                // Gendan fane fra før F5-opdatering hvis relevant
+                const gemtView = sessionStorage.getItem('ble_last_view'); // || window.location.hash.replace('#', '');
+                if (gemtView === 'status' || gemtView === 'config') {
+                  skiftView(gemtView);
+                }
+              } else {
+                navbar.classList.remove('supported');
+                skiftView('main'); // Tving tilbage til hovedfunktion på gammel firmware
+              }
+            }
+          }
+
+          // NY: Live systemstatus til Status-siden
+          if (datatype === "SYST") {
+            const sek = parseInt(felter[1]) || 0;
+            const timer = Math.floor(sek / 3600);
+            const min = Math.floor((sek % 3600) / 60);
+            const restSek = sek % 60;
+
+            if (document.getElementById('st-uptime')) {
+              document.getElementById('st-uptime').innerText = `${timer}t ${min}m ${restSek}s`;
+            }
+            if (document.getElementById('st-heap')) {
+              document.getElementById('st-heap').innerText = felter[2] + " KB";
+            }
+            if (document.getElementById('st-temp')) {
+              document.getElementById('st-temp').innerText = felter[3] + " °C";
+            }
+            if (document.getElementById('st-blever') && felter[4]) {
+              document.getElementById('st-blever').innerText = felter[4];
+            }
+          }
+
+          // NY: Konfigurationsdata fra ESP32 til inputfelterne
+          if (datatype === "CONF") {
+            if (document.getElementById('cfg-title')) document.getElementById('cfg-title').value = felter[1] || "";
+            if (document.getElementById('cfg-mdns')) document.getElementById('cfg-mdns').value = felter[2] || "";
+            if (document.getElementById('cfg-ant1'))  document.getElementById('cfg-ant1').value  = felter[3] || "";
+            if (document.getElementById('cfg-ant2'))  document.getElementById('cfg-ant2').value  = felter[4] || "";
+            if (document.getElementById('cfg-ant3'))  document.getElementById('cfg-ant3').value  = felter[5] || "";
+            if (document.getElementById('cfg-ant4'))  document.getElementById('cfg-ant4').value  = felter[6] || "";
+            if (document.getElementById('rStart1'))   document.getElementById('rStart1').value  = felter[7] || "0";
+            if (document.getElementById('rStart2'))   document.getElementById('rStart2').value  = felter[8] || "0";
+            if (document.getElementById('rStart3'))   document.getElementById('rStart3').value  = felter[9] || "0";
+            if (document.getElementById('rStart4'))   document.getElementById('rStart4').value  = felter[10] || "0";
+            setColours();
+            if (document.getElementById('adcInterval')) document.getElementById('adcInterval').value  = felter[11] || '0';
+            if (document.getElementById('relayType')) document.getElementById('relayType').value  = felter[12] || '1';
+            if (document.getElementById('relayPulseMs')) document.getElementById('relayPulseMs').value  = felter[13] || '50';
+            if (document.getElementById('startMode')) document.getElementById('startMode').value  = felter[14] || '2';
+            if (document.getElementById('useFixedStartState')) document.getElementById('useFixedStartState').checked  = felter[15] || '';
+            if (document.getElementById('pttEnable')) document.getElementById('pttEnable').checked = felter[16] || '';
+          }
+
+          // NY: Bekræftelse på at NVS er gemt på ESP32
+          if (datatype === "CONF_OK") {
+            const fb = document.getElementById('cfg-feedback');
+            if (fb) {
+              fb.innerText = "Gemt i ESP32 hukommelse (NVS) Genstarter!";
+              fb.style.display = "block";
+              setTimeout(() => { fb.style.display = "none"; }, 3500);
+            }
+            // Genindlæs navne i hovedvisningen med det samme
+            sendBleKommando("GET_INITIAL_DATA");
+          }
         } catch (e) {
           console.error("Fejl i data-parsing: ", e);
         }
@@ -361,12 +951,12 @@
         try{
           const encoder = new TextEncoder();
           const buffer = encoder.encode(kommando);
-          console.log("Sender kommando:", kommando);
+          // console.log("Sender kommando:", kommando);
           
           await rxCharacteristic.writeValue(buffer);
           
           if(kommando === "SWITCH_TO_WIFI"){
-            console.log("WiFi-kommando sendt. Venter kort, og lukker BLE pænt...");
+            // console.log("WiFi-kommando sendt. Venter kort, og lukker BLE pænt...");
             await new Promise(resolve => setTimeout(resolve, 150));
             
             if(bleDevice && bleDevice.gatt.connected){
@@ -375,9 +965,9 @@
           }
         }catch(err){
           if(kommando === "SWITCH_TO_WIFI" && (err.name === 'NotSupportedError' || err.message.includes('GATT'))){
-            console.log("ESP32 afbrød som forventet under WiFi-skift.");
+            // console.log("ESP32 afbrød som forventet under WiFi-skift.");
           }else{
-            console.error("Send fejl:", err);
+            // console.error("Send fejl:", err);
           }
         }
       }
@@ -386,8 +976,34 @@
       function selectAnt(index) { sendBleKommando("TOGGLE;" + index); }
       function allOff() { sendBleKommando("ALLOFF"); }
       function ctrlInfo(index) { sendBleKommando("GETINFO;" + index); }
-      
+      // Styring af Tændt og Slukket relæer, KUN Én relæ kan være TÆNDT
+      function nulstilAndre(valgtElement) {
+        // Vi nulstiller kun de andre, hvis den valgte menu sættes til "1" (TÆNDT)
+        if (valgtElement.value === "1") {
+          
+          // Find alle select-menuer med klassen 'styring'
+          const alleMenuer = document.querySelectorAll('.styring');
+          
+          // Gå igennem dem alle
+          alleMenuer.forEach(menu => {
+            // Hvis menuen IKKE er den, brugeren lige har trykket på
+            if (menu !== valgtElement) {
+              menu.value = "0"; // Sætter de 3 andre til 'SLUKKET'
+            }
+          });
+        }
+        setColours();
+      }
+      function setColours() {
+        const alleMenuer = document.querySelectorAll('.styring');
+        alleMenuer.forEach( menu => {
+          //skiftFarve(menu);
+          const valgtOption = menu.options[menu.selectedIndex];
+          menu.style.backgroundColor = valgtOption.style.backgroundColor;
+        });
+      }
       async function gotowifi() {
+        sessionStorage.removeItem('ble_was_connected'); // <-- NY: Rydder F5-genoptagelse ved bevidst WiFi-skift
         warningText.innerHTML = "Du har nu skiftet tilbage til WiFi, derfor virker denne browser ikke, før du har skiftet tilbage til BlueTooth!";
         warningBox.style.display = "block";
         if (relayBlock) relayBlock.style.display = "none";
@@ -398,6 +1014,13 @@
       function onBleDisconnected() {
         let bs = document.getElementById('statusText');
         let wfbtn = document.getElementById('WifiBtn');
+        // Indsæt i din eksisterende onBleDisconnected():
+        harUdvidetBleSupport = false;
+        const navbar = document.getElementById('navbar');
+        /*const badge = document.getElementById('espModeBadge');*/
+        if (navbar) navbar.classList.remove('supported');
+        /*if (badge) badge.style.display = "none";*/
+        skiftView('main');
 
         if (wfbtn) {
           wfbtn.disabled = true;
@@ -459,13 +1082,133 @@
             harBleFejl = true; // <--- HUSK FEJLEN
           }
         }
+/*
+        else if (false) {
+          warningText.innerHTML = "Denne browser understøtter ikke Web Bluetooth, eller Bluetooth er deaktiveret på din enhed. Skift venligst til en opdateret udgave af <strong>Google Chrome</strong> eller <strong>Microsoft Edge</strong>.";
+          warningBox.style.display = "block";
+          if (relayBlock) relayBlock.style.display = "none";
+          if (connectBtn) connectBtn.disabled = true;
+          if (bs) {
+            bs.innerText = "Ingen Bluetooth adgang!";
+            bs.classList = 'BleInfo';
+            harBleFejl = true; // <--- HUSK FEJLEN
+          }
+        }
+*/
       });
 
+      // Skift mellem Main, Status og Config (SPA)
+      function skiftView(viewNavn, gemIStorage = true) {
+        // Sikkerhedstjek: Tillad kun status/config hvis ESP32 understøtter det
+        if (!harUdvidetBleSupport && viewNavn !== 'main') {
+          viewNavn = 'main';
+        }
+
+        aktivtView = viewNavn;
+        if (gemIStorage){
+          sessionStorage.setItem('ble_last_view', viewNavn);
+          window.history.replaceState(null, '', '#' + viewNavn);
+        }
+
+        // Skjul alle views og nulstil tab-knapper
+        document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active-view'));
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+
+        // Vis valgt view
+        const targetView = document.getElementById('view-' + viewNavn);
+        const targetTab = document.getElementById('tab-' + viewNavn);
+        const targetSave = document.getElementById('save-' + viewNavn);
+        if (targetView) targetView.classList.add('active-view');
+        if (targetTab) targetTab.classList.add('active');
+        if (targetSave) targetSave.classList.add('active-view');
+
+        // Hent friske data automatisk når fanen åbnes
+        if (bleDevice && bleDevice.gatt.connected) {
+          if (viewNavn === 'status') sendBleKommando("GET_STATUS");
+          if (viewNavn === 'config') sendBleKommando("GET_CONFIG");
+          if (viewNavn === 'main') sendBleKommando("GET_INITIAL_DATA");
+        }
+      }
+
+      // Send ny konfiguration til ESP32 (renser for semikolon så protokollen ikke brydes)
+      function gemBleConfig() {
+        const clean = (id) => String(document.getElementById(id)?.value ?? "").replace(/;/g, '').trim();
+        const clean2 = (id) => (document.getElementById(id)?.checked ? "checked" : "");
+        
+        const nyTitel = clean('cfg-title') || "Antenne Kontrol";
+        const nyMdns = clean('cfg-mdns') || "antctrl";
+        const a1 = clean('cfg-ant1') || "Antenne 1";
+        const a2 = clean('cfg-ant2') || "Antenne 2";
+        const a3 = clean('cfg-ant3') || "Antenne 3";
+        const a4 = clean('cfg-ant4') || "Antenne 4";
+        const as1 = clean('rStart1') || "1";
+        const as2 = clean('rStart2') || "0";
+        const as3 = clean('rStart3') || "0";
+        const as4 = clean('rStart4') || "0";
+        const c1 = clean('adcInterval') || "2000";
+        const c2 = clean('relayType') || "1";
+        const c3 = clean('relayPulseMs') || "50";
+        const c4 = clean('startMode') || "2";
+        const c5 = clean2('useFixedStartState') || "";
+        const c6 = clean2('pttEnable') || "";
+
+        const pakke = `SAVE_CONFIG;${nyTitel};${nyMdns};${a1};${a2};${a3};${a4};` + 
+        `${as1};${as2};${as3};${as4};${c1};${c2};${c3};${c4};${c5};${c6}`;
+        sendBleKommando(pakke);
+      }
+
+      // 2. Kører automatisk ved F5 / Service Worker reload (Uden getDevices-støj)
+      function haandterSideGenindlaesning() {
+        const varForbundetFoerF5 = sessionStorage.getItem('ble_was_connected') === '1';
+        const sidstKendteNavn = sessionStorage.getItem('ble_device_name') || "ESP32";
+        const gemtView = sessionStorage.getItem('ble_last_view') || window.location.hash.replace('#', '');
+        const bs = document.getElementById('statusText');
+
+        // Start altid i main-view ved F5, så Pair-knap og statusText er synlige
+        skiftView('main', false); // false = overskriv ikke ble_last_view i sessionStorage endnu
+
+        if (varForbundetFoerF5 && !harBleFejl) {
+          let sideTekst = gemtView === 'config' ? 'Config' : (gemtView === 'status' ? 'Status' : 'Hovedside');
+          if (bs) {
+            bs.innerText = `Side opdateret! Klik Pair for at genoptage (${sidstKendteNavn} -> ${sideTekst}).`;
+            bs.style.color = "#ff0000";
+          }
+        }
+      }
+ 
+      // Kør auto-reconnect tjek kort efter DOM er indlæst (ved F5 / SW update)
+      window.addEventListener('load', () => {
+        if (!harBleFejl) {
+          setTimeout(haandterSideGenindlaesning, 200);
+        }
+      });
+      window.addEventListener('beforeunload', () => {
+        if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
+          bleDevice.gatt.disconnect();
+        }
+      });
+
+/*  Service worker v1
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js')
           .then(() => console.log('Service Worker Registreret!'));
       }
+*/
+  Service worker v2
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').then((reg) => {
+          reg.addEventListener('updatefound', () => {
+            const newWorker = reg.installing;
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                console.log('Ny version hentet fra GitHub – genindlæser...');
+                window.location.reload();
+              }
+            });
+          });
+        });
+      }
+
     </script>
-    
   </body>
 </html>
