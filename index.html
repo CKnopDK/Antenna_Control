@@ -91,17 +91,22 @@
         box-sizing: border-box;
       }
       div { horizontal-align: left; }
+      input, select, textarea {
+        fondt-size: 14px;
+      }
+      @media screen and (max-width: 768px) {
+        input, select, textarea {
+          font-size: 16px;
+        }
+      }
       body{ 
         font-family: system-ui, -apple-system, sans-serif;
         /* font-family: Arial, Helvetica, sans-serif; */
         margin: 0;
         background: #f0b090; 
         text-align:center; 
-        padding: 20px;
+        padding: 10px;
       }
-      /*
-      table, th, td { border: 2px solid black; table-layout: fixed; white-space: normal;}
-      */
       .tb1{
         width: 100%; max-width: 395px;
         table-layout: fixed; white-space: normal;
@@ -204,6 +209,7 @@
         border-radius: 10px;
         box-shadow: 0 4px 8px rgba(0,0,0,0.1);
         width: 100%;
+        min-width: 333px;
         max-width: 395px;
         margin: 10px auto;
       }
@@ -216,6 +222,7 @@
         border-radius: 10px;
         box-shadow: 0 4px 8px rgba(0,0,0,0.1);
         width: 100%;
+        min-width: 333px;
         max-width: 395px;
         margin: 10px auto;
       }
@@ -359,10 +366,71 @@
        *  Styles for Config Page
        *
        * ========================================================== */
-      .tb { width: 388px; max-width: 388px; boarder-collapse: collapse;
-        margin: 0 auto; display: block; overflow-x: auto;
+      table{
+        width: 100%;
+        min-width: 320px;
+        max-width: 339px;
+        boarder-collapse: collapse;
+        margin: 0 auto;
+        overflow-x: auto;
+        border: 1px solid black;
+        border-radius: 6px;
       }
-      /*.tb1 { border-collapse: collapse; }*/
+      .td11{
+        width: 100%;
+        padding: 2px 6px;
+        border-collapse: collapse;
+        border: 0;
+        vertical-align: middle;
+        text-align: left;
+      }
+      .td11 label{
+        margin: 2px !important;
+      }
+      .td11 input{
+        width: 100%;
+        box-sizing: border-box;
+        border-radius: 4px;
+        border-collapse: collapse;
+        border: 2px solid #ccc;
+      }
+      .td12{
+        width: 50%;
+        padding: 2px 6px;
+        border-collapse: collapse;
+        border: 0;
+        vertical-align: middle;
+        text-align: left;
+      }
+      .td12 label{
+        margin: 2px !important;
+      }
+      .td13{
+        width: 50%;
+        padding: 2px 6px;
+        border-collapse: collapse;
+        border: 0;
+        vertical-align: middle;
+        text-align: center;
+      }
+      .td13 input{
+        border-radius: 4px;
+        border-collapse: collapse;
+        border: 2px solid #ccc;
+      }
+      .tb {
+        width: 100%;
+        max-width: 339px;
+        border-collapse: collapse;
+        margin: 0 auto;
+        display: block;
+        overflow-x: auto;
+      }
+      .tb input{
+        border-radius: 4px;
+        border-collapse: collapse;
+        border: 2px solid #ccc;
+      }
       .tb2 { border-collapse: collapse; } //border: 1px solid black; }
       .tbmain{ 
         //border: 2px solid black; 
@@ -510,31 +578,53 @@
 
     <div id="view-config" class="view-section ">
       <div class="container">
-        <div class="card2">
-          <h2>System Konfiguration</h2>
-          <table id="table1" class="tb tb2"> <!-- Overskrift og Web Overskrift samt mDNS Name -->
-            <tr>
-              <th width="194px" align="left"><label>Web Overskrift:</label></th>
-              <th width="194px" align="left"><label>mDNS Name:</label></th>
+        <div class="card">
+          <h1>System Konfiguration</h1>
+          <!-- Overskrift og Web Overskrift samt mDNS Name -->
+          <table id="table1">
+            <tr class="td11">
+              <th class="td11">
+                <label>Web Overskrift:</label>
+              </th>
+            </tr>
+            <tr class="td11">
+              <td class="td11">
+                <input id="cfg-title" maxlength="70" size="18" type='text' name='title' value='Antenne Kontrol v1'>
+              </td>
             </tr>
             <tr>
-              <td width="194px" ><input id="cfg-title" width="50%" maxlength="70" size="18" type='text' name='title' value='Antenne Kontrol v1'></td>
-              <td width="194px" ><input id="cfg-mdns" width="50%" maxlength="20" size="18" type='text' name='mdns' value='antctrl'></td>
+              <th class="td11"><label>mDNS Name:</label></th>
+            </tr>
+            <tr>
+              <td class="td11">
+                <input id="cfg-mdns" maxlength="20" size="18" type='text' name='mdns' value='antctrl'>
+              </td>
             </tr>
           </table>
-          <br>
-          <table id="table2" class="tb tb2"> <!-- Antenne relæ definitioner -->
-            <!-- Afsnit 1 -->
+        </div>
+        
+        <div class="skiller"> </div>
+        
+        <div class="card">
+          <!-- Antenne relæ definitioner -->
+          <table id="table2">
+            <!-- Afsnit 1 Antenne 1 -->
             <tbody>
               <tr>
-                <th width="390px" align="left" colspan="2"><label>Antenne 1 navn:</label></th>
+                <th class="td11" colspan="2">
+                  <label>Antenne 1 navn:</label>
+                </th>
               </tr>
               <tr>
-                <td class="tb2" colspan="2"><input id="cfg-ant1" maxlength="70" size="18" name='ant1' value='Antenne 1'></td>
+                <td class="td11" colspan="2">
+                  <input id="cfg-ant1" maxlength="70" size="18" name='ant1' value='Antenne 1'>
+                </td>
               </tr>
               <tr>
-                <th class="tb2" width="50%" style="text-align: left;">StartTilstand</th>
-                <td class="tb2" width="50%" style="text-align: center">
+                <th class="td12" >
+                  <label>Start Tilstand</label>
+                </th>
+                <td class="td12" style="text-align: center">
                   <select id='rStart1' name='rStart1' class="styring" onchange="nulstilAndre(this)">
                     <option value='0' style="background-color: #ffcccc;">SLUKKET</option>
                     <option value='1' style="background-color: #d4edda;">TÆNDT</option>
@@ -542,17 +632,21 @@
                 </td>
               </tr>
             </tbody>
-            <!-- Afsnit 2 -->
+            <!-- Afsnit 2 Antenne 2 -->
             <tbody>
               <tr>
-                <th class="tb2" width="100%" colspan="2" align="left">Antenne 2 navn</th>
+                <th  class="td11" colspan="2">
+                  <label>Antenne 2 navn</label>
+                </th>
               </tr>
               <tr>
-                <td class="tb2" colspan="2"><input id="cfg-ant2" maxlength="70" size="18" name='ant2' value='Antenne 2'></td>
+                <td  class="td11" colspan="2"><input id="cfg-ant2" maxlength="70" size="18" name='ant2' value='Antenne 2'></td>
               </tr>
               <tr>
-                <th class="tb2" style="text-align: left;">StartTilstand</th>
-                <td class="tb2" style="text-align: center">
+                <th class="td12">
+                  <label>Start Tilstand</label>
+                </th>
+                <td class="td12" style="text-align: center">
                   <select id='rStart2' name='rStart2' class="styring" onchange="nulstilAndre(this)">
                     <option value='0' style="background-color: #ffcccc;">SLUKKET</option>
                     <option value='1' style="background-color: #d4edda;">TÆNDT</option>
@@ -560,17 +654,21 @@
                 </td>
               </tr>
             </tbody>
-            <!-- Afsnit 3 -->
+            <!-- Afsnit 3 Antenne 3 -->
             <tbody>
               <tr>
-                <th class="tb2" width="100%" colspan="2" align="left">Antenne 3 navn</th>
+                <th class="td11" colspan="2">
+                  <label>Antenne 3 navn</label>
+                </th>
               </tr>
               <tr>
-                <td class="tb2" colspan="2"><input id="cfg-ant3" maxlength="70" size="18" name='ant3' value='Antenne 3'></td>
+                <td class="td11" colspan="2"><input id="cfg-ant3" maxlength="70" size="18" name='ant3' value='Antenne 3'></td>
               </tr>
               <tr>
-                <th class="tb2" style="text-align: left;">StartTilstand</th>
-                <td class="tb2" style="text-align: center">
+                <th class="td12">
+                  <label>Start Tilstand</label>
+                </th>
+                <td class="td12" style="text-align: center">
                   <select id='rStart3' name='rStart3' class="styring" onchange="nulstilAndre(this)">
                     <option value='0' style="background-color: #ffcccc;">SLUKKET</option>
                     <option value='1' style="background-color: #d4edda;">TÆNDT</option>
@@ -578,17 +676,21 @@
                 </td>
               </tr>
             </tbody>
-            <!-- Afsnit 4 -->
+            <!-- Afsnit 4 Antenne 4 -->
             <tbody>
               <tr>
-                <th class="tb2" width="100%" colspan="2" align="left">Antenne 4 navn</th>
+                <th class="td11" colspan="2">
+                  <label>Antenne 4 navn</label>
+                </th>
               </tr>
               <tr>
-                <td class="tb2" colspan="2"><input id="cfg-ant4" maxlength="70" size="18" name='ant4' value='Antenne 4'></td>
+                <td class="td11" colspan="2"><input id="cfg-ant4" maxlength="70" size="18" name='ant4' value='Antenne 4'></td>
               </tr>
               <tr>
-                <th class="tb2" style="text-align: left;">StartTilstand</th>
-                <td class="tb2" style="text-align: center">
+                <th class="td12">
+                  <label>Start Tilstand</label>
+                </th>
+                <td class="td12" style="text-align: center">
                   <select id='rStart4' name='rStart4' class="styring" onchange="nulstilAndre(this)">
                     <option value='0' style="background-color: #ffcccc;">SLUKKET</option>
                     <option value='1' style="background-color: #d4edda;">TÆNDT</option>
@@ -599,13 +701,12 @@
           </table>
           <br>
           <!-- ADC Afsnit -->
-          <table id="table3" class="tb tb2"> 
+          <table id="table3"> 
             <tr>
-              <th width="390px" colspan="2" align="left"><label>ADC RF Trace</label></th>
-            </tr>
-            <tr>
-              <th class="tb2" width="188px"><label>ADC/RF Måle Interval</label></th>
-              <td class="tb2" width="188px" align="center">
+              <th class="td12">
+                <label>RF Måle Interval</label>
+              </th>
+              <td class="td13">
                 <input class="w-5" id="adcInterval" name='adcInterval' maxlength="5" size="5" type='number' min="0" max="99999" placeholder="00000" value='2000'> ms
               </td>
             </tr>
@@ -615,8 +716,8 @@
         <div class="skiller"> </div>
         
         <div class="card"> <!-- Globale kontroller -->
-          <table class="tb tb2">
-            <tbody class="tb tb2">
+          <table class="tb">
+            <tbody class="tb">
               <tr class="tb2">
                 <th class="tb2">Relæ Type</th>
                 <td class="tb2">
@@ -674,7 +775,7 @@
       // Nye tilstandsvariable til SPA, Mode og bagudkompatibilitet
       let harUdvidetBleSupport = false;
       let espAktivMode = "UKENDT";
-      let aktivtView = "main";
+      let aktivtView = "config"; //"main";
 
       const warningBox = document.getElementById('browser-warning');
       const warningText = document.getElementById('warning-text');
@@ -1082,6 +1183,7 @@
             harBleFejl = true; // <--- HUSK FEJLEN
           }
         }
+
 /*
         else if (false) {
           warningText.innerHTML = "Denne browser understøtter ikke Web Bluetooth, eller Bluetooth er deaktiveret på din enhed. Skift venligst til en opdateret udgave af <strong>Google Chrome</strong> eller <strong>Microsoft Edge</strong>.";
